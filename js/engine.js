@@ -4,7 +4,6 @@
   const MA = window.MA, u = MA.u, C = MA.colors;
   const LEVELS = ['Gentle', 'Steady', 'Sharp', 'Tight', 'Pro'];
   MA.LEVELS = LEVELS;
-  MA.deviceName = (d) => (d === 'mouse' ? 'Mouse' : 'Keychron trackball');
 
   class Arena {
     constructor(canvas) {
@@ -235,8 +234,9 @@
       const res = this.drill.result();
       const S = MA.Store, d = this.def;
       const prevBest = S.best(d.id, this.device, this.level);
-      const other = this.device === 'trackball' ? 'mouse' : 'trackball';
-      const otherAvg = S.avgRecent(d.id, other, this.level);
+      const baseDev = S.state.settings.base;
+      const others = MA.deviceIds().filter((x) => x !== this.device).map((x) => ({ id: x, avg: S.avgRecent(d.id, x, this.level) })).filter((x) => x.avg);
+      const baseAvg = this.device === baseDev ? null : S.avgRecent(d.id, baseDev, this.level);
       const metrics = {};
       res.metrics.forEach((m) => { metrics[m.key] = Number(m.value.toFixed(3)); });
       const rec = {
@@ -246,20 +246,19 @@
       };
       S.addRun(rec);
       MA.audio.done();
-      this.showResult(res, rec, prevBest, otherAvg);
+      this.showResult(res, rec, prevBest, baseAvg, others);
       if (this.o.onFinished) this.o.onFinished(rec);
     }
 
-    showResult(res, rec, prevBest, otherAvg) {
+    showResult(res, rec, prevBest, baseAvg, others) {
       const d = this.def, pb = prevBest == null || rec.score > prevBest;
       let vs = '';
-      if (otherAvg) {
-        const ratio = this.device === 'trackball' ? rec.score / otherAvg : otherAvg / rec.score;
-        vs = this.device === 'trackball'
-          ? `<p class="vs">This run = <b>${Math.round(ratio * 100)}%</b> of your mouse average (${u.fmtNum(otherAvg)}) at this level.</p>`
-          : `<p class="vs">Your trackball average (${u.fmtNum(otherAvg)}) is <b>${Math.round(ratio * 100)}%</b> of this mouse run.</p>`;
+      if (baseAvg) {
+        vs = `<p class="vs">This run = <b>${Math.round((rec.score / baseAvg) * 100)}%</b> of your ${u.esc(MA.deviceName(MA.Store.state.settings.base).toLowerCase())} average (${u.fmtNum(baseAvg)}) at this level.</p>`;
+      } else if (others.length) {
+        vs = others.map((o) => `<p class="vs">Your ${u.esc(MA.deviceName(o.id).toLowerCase())} average (${u.fmtNum(o.avg)}) is <b>${Math.round((o.avg / rec.score) * 100)}%</b> of this baseline run.</p>`).join('');
       } else {
-        vs = `<p class="vs muted">No ${this.device === 'trackball' ? 'mouse' : 'trackball'} data at this level yet, so there's nothing to compare against.</p>`;
+        vs = `<p class="vs muted">${this.device === MA.Store.state.settings.base ? 'Baseline recorded.' : 'No baseline data at this level yet'}, so there's nothing to compare against.</p>`;
       }
       const grid = res.metrics.map((m) =>
         `<div class="metric"><span>${u.esc(m.label)}</span><b>${u.fmtNum(m.value, m.digits)}<small>${u.esc(m.unit || '')}</small></b></div>`).join('');

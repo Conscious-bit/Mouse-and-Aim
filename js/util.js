@@ -9,6 +9,18 @@
     text: '#e8edf3', muted: '#8d99a8', line: '#2a3544', panel: '#121922'
   };
 
+  /* Input devices that can be trained and compared. */
+  MA.DEVICES = [
+    { id: 'mouse', name: 'Mouse', short: 'Mouse', color: '#6ea8ff' },
+    { id: 'trackpad', name: 'Trackpad', short: 'Trackpad', color: '#b69cff' },
+    { id: 'trackball', name: 'Keychron trackball', short: 'Trackball', color: '#ffb454' }
+  ];
+  MA.deviceIds = () => MA.DEVICES.map((d) => d.id);
+  MA.deviceName = (id) => (MA.DEVICES.find((d) => d.id === id) || { name: id }).name;
+  MA.deviceColor = (id) => (MA.DEVICES.find((d) => d.id === id) || { color: '#8d99a8' }).color;
+  /** The device being learned when the baseline is `base` (trackball unless that is the baseline). */
+  MA.targetFor = (base) => (base === 'trackball' ? 'mouse' : 'trackball');
+
   const u = (MA.u = {
     clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
     rand: (a, b) => a + Math.random() * (b - a),
@@ -40,7 +52,7 @@
 
   const defaults = () => ({
     v: 1,
-    settings: { device: 'trackball', sound: true, sens: 1, lock: { flick: true }, configUrl: 'https://launcher.keychron.com/' },
+    settings: { device: 'trackball', base: 'mouse', target: 'trackball', sound: true, sens: 1, lock: { flick: true }, configUrl: 'https://launcher.keychron.com/' },
     runs: [],
     plan: { done: [] },
     checklist: {}
@@ -50,11 +62,14 @@
     if (!saved || typeof saved !== 'object') return base;
     base.settings = Object.assign(base.settings, saved.settings || {});
     base.settings.lock = Object.assign({}, defaults().settings.lock, (saved.settings || {}).lock || {});
-    if (!['mouse', 'trackball'].includes(base.settings.device)) base.settings.device = 'trackball';
+    const ids = MA.deviceIds();
+    if (!ids.includes(base.settings.device)) base.settings.device = 'trackball';
+    if (!ids.includes(base.settings.base)) base.settings.base = 'mouse';
+    if (!ids.includes(base.settings.target) || base.settings.target === base.settings.base) base.settings.target = MA.targetFor(base.settings.base);
     base.settings.sens = u.clamp(Number(base.settings.sens) || 1, 0.2, 4);
     base.settings.configUrl = (MA.cleanUrl && MA.cleanUrl(base.settings.configUrl)) || defaults().settings.configUrl;
     base.runs = Array.isArray(saved.runs)
-      ? saved.runs.filter((r) => r && typeof r.drill === 'string' && Number.isFinite(r.score) && ['mouse', 'trackball'].includes(r.device))
+      ? saved.runs.filter((r) => r && typeof r.drill === 'string' && Number.isFinite(r.score) && MA.deviceIds().includes(r.device))
       : [];
     base.plan = { done: Array.isArray((saved.plan || {}).done) ? saved.plan.done.filter(Number.isInteger) : [] };
     base.checklist = saved.checklist && typeof saved.checklist === 'object' ? saved.checklist : {};
@@ -96,24 +111,28 @@
       const rs = this.runs({ drill, device, level }).slice(-(n || 5));
       return rs.length ? u.mean(rs.map((r) => r.score)) : null;
     },
-    /** Trackball-vs-mouse ratio, computed only across levels both devices have been played at. */
-    compare() {
+    /** Each non-baseline device vs the baseline, computed only across levels both have been played at. */
+    compare(base) {
+      base = base || this.state.settings.base;
+      const devices = MA.deviceIds().filter((d) => d !== base);
       const rows = MA.drills.map((def) => {
-        const levels = [];
-        for (let l = 1; l <= 5; l++) {
-          const m = this.avgRecent(def.id, 'mouse', l);
-          const t = this.avgRecent(def.id, 'trackball', l);
-          if (m && t) levels.push({ level: l, mouse: m, ball: t, ratio: t / m });
-        }
-        return {
-          def, levels,
-          ratio: levels.length ? u.mean(levels.map((x) => x.ratio)) : null,
-          hasMouse: this.runs({ drill: def.id, device: 'mouse' }).length > 0,
-          hasBall: this.runs({ drill: def.id, device: 'trackball' }).length > 0
-        };
+        const per = {};
+        devices.forEach((dv) => {
+          const levels = [];
+          for (let l = 1; l <= 5; l++) {
+            const b = this.avgRecent(def.id, base, l), t = this.avgRecent(def.id, dv, l);
+            if (b && t) levels.push({ level: l, base: b, dev: t, ratio: t / b });
+          }
+          per[dv] = { levels, ratio: levels.length ? u.mean(levels.map((x) => x.ratio)) : null, has: this.runs({ drill: def.id, device: dv }).length > 0 };
+        });
+        return { def, hasBase: this.runs({ drill: def.id, device: base }).length > 0, per };
       });
-      const rs = rows.filter((r) => r.ratio != null).map((r) => r.ratio);
-      return { rows, overall: rs.length ? u.mean(rs) : null, covered: rs.length };
+      const overall = {};
+      devices.forEach((dv) => {
+        const rs = rows.filter((r) => r.per[dv].ratio != null).map((r) => r.per[dv].ratio);
+        overall[dv] = { ratio: rs.length ? u.mean(rs) : null, covered: rs.length };
+      });
+      return { base, devices, rows, overall };
     },
     streak() {
       const days = new Set(this.state.runs.map((r) => u.dayKey(r.t)));

@@ -60,9 +60,10 @@
 
   function startDay(n) {
     const d = MA.plan[n - 1];
-    if (S.state.settings.device !== d.device) {
-      S.state.settings.device = d.device; S.save(); MA.syncDevice();
-      MA.toast('Device set to ' + MA.deviceName(d.device) + ' for this session.');
+    const want = MA.planDevice(d);
+    if (S.state.settings.device !== want) {
+      S.state.settings.device = want; S.save(); MA.syncDevice();
+      MA.toast('Device set to ' + MA.deviceName(want) + ' for this session.');
     }
     MA.session = { day: n, queue: d.drills.map((x) => Object.assign({}, x)), i: 0 };
     MA.navigate('#session');
