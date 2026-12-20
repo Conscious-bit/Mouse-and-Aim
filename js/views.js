@@ -19,7 +19,7 @@
     const cmp = S.compare(), day = S.currentDay(), d = MA.plan[day - 1], device = S.state.settings.device;
     const cards = MA.drills.map((def) => {
       const best = S.best(def.id, device);
-      return `<a class="drill-card" href="#/drill/${def.id}"><span class="ico">${def.icon}</span>
+      return `<a class="drill-card" href="#drill-${def.id}"><span class="ico">${def.icon}</span>
         <span class="dc-body"><b>${u.esc(def.name)}</b><small>${u.esc(def.tagline)}</small></span>
         <span class="dc-meta"><em>${u.esc(def.skill)}</em><i>${best != null ? 'best ' + u.fmtNum(best) : def.dur}</i></span></a>`;
     }).join('');
@@ -39,7 +39,7 @@
       <section class="card today">
         <div><p class="eyebrow">Day ${day} of ${MA.plan.length}${S.state.plan.done.includes(day) ? ' · done' : ''}</p>
           <h2>${u.esc(d.title)}</h2><p class="muted">${u.esc(d.focus)} · ${d.drills.length} drills · plays as ${dev(d.device)}</p></div>
-        <div class="row"><button class="btn primary" data-act="start-day" data-day="${day}">Start today's session</button><a class="btn" href="#/plan">Full plan</a></div>
+        <div class="row"><button class="btn primary" data-act="start-day" data-day="${day}">Start today's session</button><a class="btn" href="#plan">Full plan</a></div>
       </section>
       <h2 class="sect">Drills <small class="muted">· playing as ${dev(device)}</small></h2>
       <div class="grid">${cards}</div>`;
@@ -141,7 +141,7 @@
         <label>Trackball settings app link <input type="url" id="s-cfg" value="${u.esc(st.configUrl)}" spellcheck="false"></label>
         <p class="muted small">Only applies when "Capture cursor" is enabled in a drill briefing. Otherwise your OS pointer speed is used, which is what you want for realistic office practice.</p></section>
       <section class="card"><h2>Your data</h2><p class="muted">Saved in this browser${S.persistent() ? '' : ' (storage is blocked, so progress will be lost on reload)'}. Export a backup before clearing browser data.</p>
-        <div class="row"><button class="btn" data-act="export">Export JSON</button><label class="btn">Import JSON<input type="file" id="s-import" accept="application/json" hidden></label><button class="btn danger" data-act="reset">Reset all data</button></div></section>`;
+        <div class="row"><button class="btn" data-act="export">Export JSON</button><button class="btn" data-act="copy">Copy JSON</button><label class="btn">Import JSON<input type="file" id="s-import" accept="application/json" hidden></label><button class="btn danger" data-act="reset">Reset all data</button></div></section>`;
     root.querySelector('#s-sound').onchange = (e) => { st.sound = MA.audio.enabled = e.target.checked; S.save(); };
     root.querySelector('#s-sens').oninput = (e) => { st.sens = Number(e.target.value); root.querySelector('#s-sens-v').textContent = st.sens.toFixed(2) + '×'; S.save(); };
     root.querySelector('#s-cfg').onchange = (e) => {
@@ -164,8 +164,8 @@
     let id = params.id, level = params.level;
     if (inSession) { const it = sess.queue[sess.i]; id = it.id; level = it.level; }
     const def = MA.drillById(id);
-    if (!def) { location.hash = '#/'; return; }
-    root.innerHTML = `<div class="drill-top"><a class="btn small" href="${inSession ? '#/plan' : '#/'}">← ${inSession ? 'Plan' : 'Drills'}</a>
+    if (!def) { location.hash = '#train'; return; }
+    root.innerHTML = `<div class="drill-top"><a class="btn small" href="${inSession ? '#plan' : '#train'}">← ${inSession ? 'Plan' : 'Drills'}</a>
       <div class="dt-title"><b>${u.esc(def.name)}</b>${inSession ? `<small class="muted"> · Day ${sess.day}, drill ${sess.i + 1}/${sess.queue.length}</small>` : ''}</div>
       <div class="dt-hud"><span id="hud-mid"></span><b id="hud-right"></b></div></div>
       <div class="stage"><canvas id="cv" aria-label="${u.esc(def.name)} training arena"></canvas><div class="overlay" id="ov"></div></div>`;
@@ -174,11 +174,11 @@
       canvas: root.querySelector('#cv'), overlay: root.querySelector('#ov'),
       hud: { mid: root.querySelector('#hud-mid'), right: root.querySelector('#hud-right') },
       onAction(act) {
-        if (act === 'back') location.hash = inSession ? '#/plan' : '#/';
-        else if (act === 'levelup') { run.destroy(); MA.navigate('#/drill/' + id + '?l=' + Math.min(5, run.level + 1)); }
+        if (act === 'back') location.hash = inSession ? '#plan' : '#train';
+        else if (act === 'levelup') { run.destroy(); MA.pendingLevel = Math.min(5, run.level + 1); MA.navigate('#drill-' + id); }
         else if (act === 'next') {
           if (sess.i + 1 < sess.queue.length) { sess.i++; run.destroy(); MA.render(); }
-          else { S.completeDay(sess.day); MA.session = null; MA.toast('Day ' + sess.day + ' complete — nice work.'); location.hash = '#/progress'; }
+          else { S.completeDay(sess.day); MA.session = null; MA.toast('Day ' + sess.day + ' complete — nice work.'); location.hash = '#progress'; }
         }
       }
     });
