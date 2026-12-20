@@ -9,8 +9,8 @@
   function ring(r) {
     const R = 46, circ = 2 * Math.PI * R, f = r == null ? 0 : u.clamp(r, 0, 1);
     return `<svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${r == null ? 'No transition score yet' : 'Transition score ' + pct(r)}">
-      <circle cx="60" cy="60" r="${R}" fill="none" stroke="#222c39" stroke-width="10"/>
-      <circle cx="60" cy="60" r="${R}" fill="none" stroke="${C.amber}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(circ * f).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 60)"/>
+      <circle cx="60" cy="60" r="${R}" fill="none" style="stroke:var(--line)" stroke-width="10"/>
+      <circle cx="60" cy="60" r="${R}" fill="none" style="stroke:var(--ball)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(circ * f).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 60 60)"/>
       <text x="60" y="60" text-anchor="middle" dominant-baseline="central" class="ring-n">${r == null ? '—' : pct(r)}</text></svg>`;
   }
 
@@ -66,9 +66,9 @@
   /* ---------------------------------------------------------------- progress */
   const DASH = { mouse: '6 4', trackpad: '2 4', trackball: '' };
   function marker(d, cx, cy, col, title) {
-    if (d === 'mouse') return `<circle cx="${cx}" cy="${cy}" r="4" fill="${col}"><title>${title}</title></circle>`;
-    if (d === 'trackpad') return `<polygon points="${cx},${cy - 5} ${cx + 5},${cy + 4} ${cx - 5},${cy + 4}" fill="${col}"><title>${title}</title></polygon>`;
-    return `<rect x="${cx - 4}" y="${cy - 4}" width="8" height="8" transform="rotate(45 ${cx} ${cy})" fill="${col}"><title>${title}</title></rect>`;
+    if (d === 'mouse') return `<circle cx="${cx}" cy="${cy}" r="4" style="fill:${col}"><title>${title}</title></circle>`;
+    if (d === 'trackpad') return `<polygon points="${cx},${cy - 5} ${cx + 5},${cy + 4} ${cx - 5},${cy + 4}" style="fill:${col}"><title>${title}</title></polygon>`;
+    return `<rect x="${cx - 4}" y="${cy - 4}" width="8" height="8" transform="rotate(45 ${cx} ${cy})" style="fill:${col}"><title>${title}</title></rect>`;
   }
   function chartSVG(runs) {
     if (runs.length < 2) return '<p class="muted pad">Play this drill at least twice to see a trend.</p>';
@@ -76,10 +76,10 @@
     const max = Math.max(...runs.map((r) => r.score)) * 1.1 || 1;
     const x = (i) => L + (i / (runs.length - 1)) * (W - L - R), y = (v) => T + (1 - v / max) * (H - T - B);
     let g = '';
-    for (let k = 0; k <= 4; k++) { const v = (max * k) / 4, yy = y(v); g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#222c39"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" class="ax">${Math.round(v)}</text>`; }
+    for (let k = 0; k <= 4; k++) { const v = (max * k) / 4, yy = y(v); g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" style="stroke:var(--line)"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" class="ax">${Math.round(v)}</text>`; }
     for (const d of MA.deviceIds()) {
-      const pts = runs.map((r, i) => ({ r, i })).filter((p) => p.r.device === d), col = MA.deviceColor(d);
-      if (pts.length > 1) g += `<polyline fill="none" stroke="${col}" stroke-width="2" ${DASH[d] ? `stroke-dasharray="${DASH[d]}"` : ''} points="${pts.map((p) => x(p.i).toFixed(1) + ',' + y(p.r.score).toFixed(1)).join(' ')}"/>`;
+      const pts = runs.map((r, i) => ({ r, i })).filter((p) => p.r.device === d), col = MA.deviceVar(d);
+      if (pts.length > 1) g += `<polyline fill="none" style="stroke:${col}" stroke-width="2" ${DASH[d] ? `stroke-dasharray="${DASH[d]}"` : ''} points="${pts.map((p) => x(p.i).toFixed(1) + ',' + y(p.r.score).toFixed(1)).join(' ')}"/>`;
       pts.forEach((p) => { g += marker(d, x(p.i), y(p.r.score), col, `${u.esc(MA.deviceName(d))} · ${p.r.score}`); });
     }
     g += `<text x="${L}" y="${H - 6}" class="ax">oldest</text><text x="${W - R}" y="${H - 6}" text-anchor="end" class="ax">latest</text>`;
@@ -97,7 +97,7 @@
         const c = r.per[dv], w = c.ratio == null ? 0 : u.clamp(c.ratio / 1.25, 0, 1) * 100;
         const note = c.ratio != null ? pct(c.ratio) : !r.hasBase ? `needs ${baseName} run` : !c.has ? 'no runs yet' : 'play both at one level';
         return `<div class="cmp-bar"><span class="dev ${dv}">${u.esc(MA.DEVICES.find((x) => x.id === dv).short)}</span>
-          <div class="bar" title="100% = your ${u.esc(baseName)} average"><i style="width:${w}%;background:${MA.deviceColor(dv)}"></i><u style="background:${MA.deviceColor(cmp.base)}"></u></div>
+          <div class="bar" title="100% = your ${u.esc(baseName)} average"><i style="width:${w}%;background:${MA.deviceVar(dv)}"></i><u style="background:${MA.deviceVar(cmp.base)}"></u></div>
           <b class="${c.ratio == null ? 'muted' : ''}">${note}</b></div>`;
       }).join('');
       return `<div class="cmp-row"><span>${u.esc(r.def.name)}</span><div class="cmp-bars">${bars}</div></div>`;
@@ -160,9 +160,20 @@
   }
 
   /* ---------------------------------------------------------------- settings */
+  function themeCard(t, cur) {
+    const c = t.c, sw = [c.bg, c.surface, c.accent, c.mouse, c.pad, c.ball].map((x) => `<i style="background:${x}"></i>`).join('');
+    return `<button class="theme-card" data-act="theme" data-id="${t.id}" aria-pressed="${t.id === cur}"><span class="sw" aria-hidden="true">${sw}</span><b>${u.esc(t.name)}</b><small>${t.scheme === 'light' ? 'Light' : 'Dark'}${t.lib === 'Built-in' ? '' : ' · ' + u.esc(t.lib)}</small></button>`;
+  }
+  function themeGallery(cur) {
+    const d = MA.themeById('default'), l = MA.themeById('light');
+    const auto = `<button class="theme-card" data-act="theme" data-id="auto" aria-pressed="${cur === 'auto'}"><span class="sw" aria-hidden="true">${[d.c.bg, d.c.surface, l.c.surface, l.c.bg].map((x) => `<i style="background:${x}"></i>`).join('')}</span><b>System</b><small>Follows your device</small></button>`;
+    const groups = MA.themeGroups().map(([g, ts], i) => `<h3 class="themes-h">${g}</h3><div class="themes">${(i === 0 ? auto : '') + ts.map((t) => themeCard(t, cur)).join('')}</div>`).join('');
+    return `<section class="card"><h2>Appearance</h2><p class="muted">Pick a look. Themes come from the daisyUI and Catppuccin libraries (MIT licensed); the drills and charts follow the theme too.</p>${groups}</section>`;
+  }
+
   function settings(root) {
     const st = S.state.settings;
-    root.innerHTML = `<h1>Settings</h1>
+    root.innerHTML = `<h1>Settings</h1>${themeGallery(st.theme)}
       <section class="card form"><label class="check"><input type="checkbox" id="s-sound" ${st.sound ? 'checked' : ''}> Sound effects</label>
         <label>Baseline device (what you are comparing against)
           <select id="s-base">${MA.DEVICES.map((d) => `<option value="${d.id}" ${d.id === st.base ? 'selected' : ''}>${u.esc(d.name)}</option>`).join('')}</select></label>
@@ -186,7 +197,7 @@
     root.querySelector('#s-import').onchange = (e) => {
       const f = e.target.files[0]; if (!f) return;
       const rd = new FileReader();
-      rd.onload = () => { try { S.importJSON(String(rd.result)); MA.toast('Imported ' + S.state.runs.length + ' runs.'); MA.syncDevice(); } catch (err) { MA.toast(err.message || 'Import failed.'); } };
+      rd.onload = () => { try { S.importJSON(String(rd.result)); MA.toast('Imported ' + S.state.runs.length + ' runs.'); MA.syncDevice(); MA.render(); } catch (err) { MA.toast(err.message || 'Import failed.'); } };
       rd.readAsText(f);
     };
   }

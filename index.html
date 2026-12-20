@@ -6,8 +6,10 @@
 <title>Mouse &amp; Aim — aim trainer for everyday work</title>
 <meta name="claude:search" content="A pointing-device training app for mouse, laptop trackpad and trackball users, with aim-trainer style drills built from everyday office and web tasks: clicking small links, dragging files into folders, selecting text, scrolling an inbox and steering menus. Tracks scores for mouse and trackball and compares them. Dark interface with a canvas arena, also known as an aim trainer or pointing-skill practice tool.">
 <meta name="description" content="Aim-trainer style drills for office and web tasks, to build and compare skill on a mouse, laptop trackpad or trackball.">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23ffb454'/%3E%3Ccircle cx='12' cy='11' r='4' fill='%23fff' opacity='.5'/%3E%3C/svg%3E">
+<script src="js/themes-data.js?v=__V__"></script>
+<script src="js/theme.js?v=__V__"></script>
 <link rel="stylesheet" href="css/style.css?v=__V__">
 </head>
 <body>
@@ -20,6 +22,7 @@
   <nav id="nav" aria-label="Main">
     <a href="#train" data-nav="train">Train</a><a href="#plan" data-nav="plan">Plan</a><a href="#progress" data-nav="progress">Progress</a><a href="#learn" data-nav="learn">Learn</a><a href="#prefs" data-nav="settings">Settings</a>
   </nav>
+  <label class="theme-pick"><span class="sr-only">Theme</span><select id="theme-quick" aria-label="Theme"></select></label>
   <div class="device" role="radiogroup" aria-label="Device you are practising with now">
     <button role="radio" data-device="mouse" aria-checked="false">Mouse</button>
     <button role="radio" data-device="trackpad" aria-checked="false">Trackpad</button>

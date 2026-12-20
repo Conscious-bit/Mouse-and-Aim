@@ -7,12 +7,38 @@
 
   MA.navigate = (h) => { if (location.hash === h) MA.render(); else location.hash = h; };
 
+  /** Theme picker helpers: the header <select> and the gallery cards in Settings. */
+  const themeGroups = () => [
+    ['Built-in', MA.THEMES.filter((t) => t.lib === 'Built-in')],
+    ['Light', MA.THEMES.filter((t) => t.lib === 'daisyUI' && t.scheme === 'light')],
+    ['Dark', MA.THEMES.filter((t) => t.lib === 'daisyUI' && t.scheme === 'dark')],
+    ['Catppuccin', MA.THEMES.filter((t) => t.lib === 'Catppuccin')]
+  ];
+  MA.themeGroups = themeGroups;
+  function buildThemeSelect() {
+    const sel = document.getElementById('theme-quick');
+    sel.innerHTML = '<option value="auto">System (auto)</option>' + themeGroups().map(([g, ts]) =>
+      `<optgroup label="${g}">${ts.map((t) => `<option value="${t.id}">${MA.u.esc(t.name)}</option>`).join('')}</optgroup>`).join('');
+    sel.addEventListener('change', () => MA.setTheme(sel.value));
+  }
+  MA.syncTheme = function () {
+    const cur = S.state.settings.theme;
+    if (MA.themeId !== cur) MA.applyTheme(cur);
+    const sel = document.getElementById('theme-quick');
+    if (sel) sel.value = cur;
+    document.querySelectorAll('.theme-card').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === cur));
+  };
+  MA.setTheme = function (id) {
+    S.state.settings.theme = id; S.save(); MA.applyTheme(id); MA.syncTheme();
+  };
+
   MA.syncDevice = function () {
     const d = S.state.settings.device;
     document.querySelectorAll('[data-device]').forEach((b) => {
       const on = b.dataset.device === d; b.setAttribute('aria-checked', on); b.classList.toggle('on', on);
     });
     MA.audio.enabled = S.state.settings.sound;
+    MA.syncTheme();
   };
 
   function parse() {
@@ -44,6 +70,7 @@
     if (!b || b.closest('.overlay')) return;
     const a = b.dataset.act;
     if (a === 'start-day') startDay(Number(b.dataset.day));
+    else if (a === 'theme') MA.setTheme(b.dataset.id);
     else if (a === 'learn-tab') { MA.learnTab = b.dataset.tab; MA.render(); }
     else if (a === 'export') {
       const url = URL.createObjectURL(new Blob([S.exportJSON()], { type: 'application/json' }));
@@ -71,7 +98,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    S.load(); MA.syncDevice();
+    S.load(); buildThemeSelect(); MA.syncDevice();
     document.querySelectorAll('[data-device]').forEach((b) => b.addEventListener('click', () => {
       if (MA.activeRun && MA.activeRun.state !== 'brief' && MA.activeRun.state !== 'done') return;
       S.state.settings.device = b.dataset.device; S.save(); MA.syncDevice(); MA.render();
