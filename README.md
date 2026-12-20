@@ -33,13 +33,17 @@ Each drill has 5 difficulty levels.
 
 ## How it works
 
-- **Device toggle** (Mouse / Trackball) tags every run. Do the Day 1 baseline on your mouse, then train on the trackball.
-- **Transition score** compares your latest 5 trackball runs with your latest 5 mouse runs, only at levels you have played on both.
+- **Device toggle** (Mouse / Trackpad / Trackball) tags every run. Do the Day 1 baseline on your baseline device
+  (mouse by default), then train on the device you are learning.
+- **Compare devices** (Progress page): every other device is shown against the baseline you pick, per drill, using your
+  latest 5 runs per level and only levels both devices have been played at. The baseline and the device you are
+  learning are set in Settings.
 - **10-day plan** with checkpoint days that repeat the same levels for a fair comparison.
 - **After every run**: metrics (throughput, accuracy, click drift, overshoots...), coaching, and a
-  *Tune your trackball* panel with suggestions based on that run (pointer speed, acceleration, button mapping,
-  scroll speed) plus device-handling tips for the drill.
-- **Settings app link**: a browser page can't change device settings itself, so the panel links to a configuration
+  *Tune your device* panel with suggestions based on that run (pointer speed, acceleration, button mapping,
+  scroll speed) and handling tips for the drill, worded for the device you used (e.g. tap-to-click and three-finger drag
+  for a trackpad, ClickLock and button remapping for a trackball).
+- **Settings app link** (trackball runs): a browser page can't change device settings itself, so the panel links to a configuration
   page. The default is `https://launcher.keychron.com/`; it is editable (Settings, or in the panel) because support
   for specific trackball models there is not guaranteed.
 - Data stays in your browser (`localStorage`); export/import as JSON in Settings.

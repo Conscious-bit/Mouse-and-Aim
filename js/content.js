@@ -6,27 +6,30 @@
   const q = (...p) => p.map(([id, level]) => ({ id, level }));
 
   MA.plan = [
-    { title: 'Mouse baseline', device: 'mouse', focus: 'Measure your starting point',
-      tip: 'Use your usual mouse and relax. This is the benchmark every trackball run is compared against, so give it honest effort.', get drills() { return all(2); } },
-    { title: 'Meet the ball', device: 'trackball', focus: 'Rolling with your fingertips',
-      tip: 'Let your hand rest on the body. Roll with fingertips or thumb, not your wrist or arm. Expect to feel clumsy — that is the point of day 2.', drills: q(['target', 2], ['track', 2], ['steer', 2]) },
-    { title: 'Stop & click', device: 'trackball', focus: 'Click stability',
+    { title: 'Baseline', device: 'base', focus: 'Measure your starting point',
+      tip: 'Use your baseline device (Settings, default mouse) and relax. This is the benchmark every other device is compared against, so give it honest effort.', get drills() { return all(2); } },
+    { title: 'Meet the new device', device: 'target', focus: 'Rolling with your fingertips',
+      tip: 'Let your hand rest on the device. On a trackball, roll with fingertips or thumb, not your wrist or arm. Expect to feel clumsy; that is the point of day 2.', drills: q(['target', 2], ['track', 2], ['steer', 2]) },
+    { title: 'Stop & click', device: 'target', focus: 'Click stability',
       tip: 'Brake the ball, wait a beat, then press. Watch the "click drift" number — aim to drive it under 2 px.', drills: q(['links', 2], ['clicks', 2], ['target', 2]) },
-    { title: 'Hold & roll', device: 'trackball', focus: 'Dragging and selecting',
-      tip: 'Dragging means holding a button with one finger while another rolls. Keep the pressing finger relaxed but firm.', drills: q(['drag', 2], ['select', 2], ['links', 2]) },
-    { title: 'Scroll & control', device: 'trackball', focus: 'Scrolling and steering',
-      tip: 'Find the scroll method that feels natural on your model (ring, button + ball, or wheel). Short bursts beat long spins.', drills: q(['scroll', 2], ['steer', 3], ['drag', 3]) },
-    { title: 'Big moves', device: 'trackball', focus: 'Flicks and long travel',
-      tip: 'Use one confident roll to cross the screen and let momentum help. Then finish with micro-corrections.', drills: q(['flick', 2], ['target', 3], ['clicks', 3]) },
-    { title: 'Checkpoint 1', device: 'trackball', focus: 'Compare against your mouse',
-      tip: 'Same levels as day 1. Open Progress afterwards to see your trackball-vs-mouse percentage per drill.', get drills() { return all(2); } },
-    { title: 'Office speed-run', device: 'trackball', focus: 'Realistic work tasks, a notch harder',
+    { title: 'Hold & roll', device: 'target', focus: 'Dragging and selecting',
+      tip: 'Dragging means holding a button with one finger while another finger or the ball moves. Keep the pressing finger relaxed but firm.', drills: q(['drag', 2], ['select', 2], ['links', 2]) },
+    { title: 'Scroll & control', device: 'target', focus: 'Scrolling and steering',
+      tip: 'Find the scroll method that feels natural (trackball ring, button + ball, wheel, or two-finger scroll). Short bursts beat long spins.', drills: q(['scroll', 2], ['steer', 3], ['drag', 3]) },
+    { title: 'Big moves', device: 'target', focus: 'Flicks and long travel',
+      tip: 'Use one confident move to cross the screen, then finish with micro-corrections.', drills: q(['flick', 2], ['target', 3], ['clicks', 3]) },
+    { title: 'Checkpoint 1', device: 'target', focus: 'Compare against your baseline',
+      tip: 'Same levels as day 1. Open Progress afterwards to see how your new device compares with your baseline, drill by drill.', get drills() { return all(2); } },
+    { title: 'Office speed-run', device: 'target', focus: 'Realistic work tasks, a notch harder',
       tip: 'Mix of selecting, dragging, scrolling and different click types at level 3.', drills: q(['select', 3], ['drag', 3], ['scroll', 3], ['clicks', 3]) },
-    { title: 'Fine control', device: 'trackball', focus: 'Precision and smoothness',
+    { title: 'Fine control', device: 'target', focus: 'Precision and smoothness',
       tip: 'Smaller targets and tighter lanes. If your hand tires, stop — short, sharp sessions beat long ones.', drills: q(['links', 3], ['steer', 4], ['track', 3], ['select', 3]) },
-    { title: 'Final checkpoint', device: 'trackball', focus: 'Measure your transition',
-      tip: 'Same levels as days 1 and 7. Check Progress for your transition score and pick up any weak drills next.', get drills() { return all(2); } }
+    { title: 'Final checkpoint', device: 'target', focus: 'Measure your transition',
+      tip: 'Same levels as days 1 and 7. Check Progress for your transition score and pick out any weak drills.', get drills() { return all(2); } }
   ];
+
+  /** The device a plan day should be played on: the baseline, or the device being learned. */
+  MA.planDevice = (d) => (d.device === 'base' ? MA.Store.state.settings.base : MA.Store.state.settings.target);
 
   MA.learn = {
     grips: [
