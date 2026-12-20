@@ -44,6 +44,7 @@
     if (!b || b.closest('.overlay')) return;
     const a = b.dataset.act;
     if (a === 'start-day') startDay(Number(b.dataset.day));
+    else if (a === 'learn-tab') { MA.learnTab = b.dataset.tab; MA.render(); }
     else if (a === 'export') {
       const url = URL.createObjectURL(new Blob([S.exportJSON()], { type: 'application/json' }));
       const l = document.createElement('a'); l.href = url; l.download = 'mouse-and-aim-' + MA.u.dayKey(Date.now()) + '.json'; l.click();

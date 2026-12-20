@@ -17,7 +17,8 @@
   /* ---------------------------------------------------------------- train */
   function train(root) {
     const cmp = S.compare(), day = S.currentDay(), d = MA.plan[day - 1], device = S.state.settings.device;
-    const tgt = S.state.settings.target, tov = cmp.overall[tgt] || { ratio: null, covered: 0 };
+    // The headline and score follow the device in use now, unless that is the baseline (then the device being learned).
+    const tgt = device !== cmp.base ? device : S.state.settings.target, tov = cmp.overall[tgt] || { ratio: null, covered: 0 };
     const cards = MA.drills.map((def) => {
       const best = S.best(def.id, device);
       return `<a class="drill-card" href="#drill-${def.id}"><span class="ico">${def.icon}</span>
@@ -28,13 +29,13 @@
       <section class="hero">
         <div>
           <p class="eyebrow">Aim training for everyday work</p>
-          <h1>Make the Keychron trackball feel as natural as your mouse.</h1>
-          <p class="lede">Short aim-trainer drills built from real office and web tasks: clicking small links, dragging files, selecting text, scrolling an inbox and steering menus. Pick a baseline device (your mouse, by default), then train on the trackball or trackpad and watch the gap close. Every run is tagged by device so you can compare them side by side.</p>
+          <h1>Get as fast and accurate on your ${u.esc(MA.deviceNoun(tgt))} as you are on your ${u.esc(MA.deviceNoun(cmp.base))}.</h1>
+          <p class="lede">Short aim-trainer drills built from real office and web tasks: clicking small links, dragging files, selecting text, scrolling an inbox and steering menus. Practise on your mouse, laptop trackpad or Keychron trackball with the toggle at the top right; every run is tagged by device so you can compare them side by side.</p>
         </div>
         <div class="score-card card">${ring(tov.ratio)}
           <div><p class="eyebrow">Transition score</p>
           <b>${tov.ratio == null ? 'No comparison yet' : verdict(tov.ratio)}</b>
-          <p class="muted small">${tov.ratio == null ? `Play drills on ${u.esc(MA.deviceName(tgt).toLowerCase())} and on your baseline (${u.esc(MA.deviceName(cmp.base).toLowerCase())}) at the same level to compare.` : `${u.esc(MA.deviceName(tgt))} vs ${u.esc(MA.deviceName(cmp.base).toLowerCase())} across ${tov.covered} of ${MA.drills.length} drills.`}</p></div>
+          <p class="muted small">${tov.ratio == null ? `Play drills on ${u.esc(MA.deviceNoun(tgt))} and on your baseline (${u.esc(MA.deviceNoun(cmp.base))}) at the same level to compare.` : `${u.esc(MA.deviceNoun(tgt))} vs ${u.esc(MA.deviceNoun(cmp.base))} across ${tov.covered} of ${MA.drills.length} drills.`}</p></div>
         </div>
       </section>
       <section class="card today">
@@ -50,7 +51,7 @@
   function plan(root) {
     const cur = S.currentDay(), done = new Set(S.state.plan.done);
     root.innerHTML = `<h1>10-day plan</h1>
-      <p class="lede">Day 1 sets your baseline; day 2 onward builds skill on the device you are learning (both are chosen in Settings, default mouse and trackball). Checkpoint days repeat the same levels so the comparison is fair. Skip around freely.</p>
+      <p class="lede">Day 1 sets your baseline; day 2 onward builds skill on the device you are learning (both are chosen in Settings; the defaults are mouse and Keychron trackball). Checkpoint days repeat the same levels so the comparison is fair. Skip around freely.</p>
       <ol class="plan">${MA.plan.map((d, i) => {
         const n = i + 1;
         return `<li class="card ${done.has(n) ? 'done' : ''} ${n === cur ? 'current' : ''}">
@@ -89,7 +90,7 @@
     const cmp = S.compare(), runs = S.state.runs;
     const totalSec = runs.reduce((s, r) => s + (r.dur || 0), 0);
     let sel = progress.sel && MA.drillById(progress.sel) ? progress.sel : MA.drills[0].id, lvl = progress.lvl || 0;
-    const baseName = MA.deviceName(cmp.base).toLowerCase();
+    const baseName = MA.deviceNoun(cmp.base);
     const legendIcon = { mouse: '●', trackpad: '▲', trackball: '◆' };
     const rows = cmp.rows.map((r) => {
       const bars = cmp.devices.map((dv) => {
@@ -146,11 +147,14 @@
   /* ---------------------------------------------------------------- learn */
   function learn(root) {
     const L = MA.learn, ck = S.state.checklist;
-    root.innerHTML = `<h1>Learn</h1><p class="lede">What changes when you go from a mouse to a trackball, and how each drill trains it.</p>
-      <div class="two"><section class="card"><h2>Know your grip</h2>${L.grips.map((g) => `<h3>${u.esc(g.name)}</h3><p>${u.esc(g.body)}</p>`).join('')}
-        <p class="muted small">Not sure which yours is? Check your Keychron trackball's manual; the drills work the same either way.</p></section>
-      <section class="card"><h2>Habits to unlearn</h2>${L.habits.map((h) => `<h3>${u.esc(h[0])}</h3><p>${u.esc(h[1])}</p>`).join('')}</section></div>
-      <section class="card"><h2>Setup checklist</h2><ul class="checks">${L.checklist.map((c) => `<li><label class="check"><input type="checkbox" data-ck="${c[0]}" ${ck[c[0]] ? 'checked' : ''}> ${u.esc(c[1])}</label></li>`).join('')}</ul></section>
+    const tab = MA.learnTab && L.devices[MA.learnTab] ? MA.learnTab : S.state.settings.device, D = L.devices[tab];
+    const tabs = MA.DEVICES.map((d) => `<button class="chip ${d.id === tab ? 'on' : ''}" data-act="learn-tab" data-tab="${d.id}" aria-pressed="${d.id === tab}">${u.esc(d.name)}</button>`).join('');
+    root.innerHTML = `<h1>Learn</h1><p class="lede">Setup and technique tips for each device, plus how every drill maps to a real task.</p>
+      <div class="chips" role="group" aria-label="Device">${tabs}</div>
+      <div class="two"><section class="card"><h2>${u.esc(D.heading)}</h2>${D.grips.map((g) => `<h3>${u.esc(g.name)}</h3><p>${u.esc(g.body)}</p>`).join('')}
+        <p class="muted small">${u.esc(D.note)}</p></section>
+      <section class="card"><h2>Habits to unlearn</h2>${D.habits.map((h) => `<h3>${u.esc(h[0])}</h3><p>${u.esc(h[1])}</p>`).join('')}</section></div>
+      <section class="card"><h2>Setup checklist</h2><ul class="checks">${D.checklist.map((c) => `<li><label class="check"><input type="checkbox" data-ck="${c[0]}" ${ck[c[0]] ? 'checked' : ''}> ${u.esc(c[1])}</label></li>`).join('')}</ul></section>
       <section class="card"><h2>Which drill trains what</h2><dl class="map">${L.map.map((m) => `<dt>${u.esc(m[0])}</dt><dd>${u.esc(m[1])}</dd>`).join('')}</dl></section>`;
     root.onchange = (e) => { const k = e.target.dataset && e.target.dataset.ck; if (k) { ck[k] = e.target.checked; S.save(); } };
   }
@@ -166,7 +170,7 @@
           <select id="s-target">${MA.DEVICES.filter((d) => d.id !== st.base).map((d) => `<option value="${d.id}" ${d.id === st.target ? 'selected' : ''}>${u.esc(d.name)}</option>`).join('')}</select></label>
         <label>Aim-mode sensitivity <b id="s-sens-v">${st.sens.toFixed(2)}×</b>
           <input type="range" id="s-sens" min="0.2" max="3" step="0.05" value="${st.sens}"></label>
-        <label>Trackball settings app link <input type="url" id="s-cfg" value="${u.esc(st.configUrl)}" spellcheck="false"></label>
+        <label>Keychron trackball settings app link (used on trackball runs) <input type="url" id="s-cfg" value="${u.esc(st.configUrl)}" spellcheck="false"></label>
         <p class="muted small">Only applies when "Capture cursor" is enabled in a drill briefing. Otherwise your OS pointer speed is used, which is what you want for realistic office practice.</p></section>
       <section class="card"><h2>Your data</h2><p class="muted">Saved in this browser${S.persistent() ? '' : ' (storage is blocked, so progress will be lost on reload)'}. Export a backup before clearing browser data.</p>
         <div class="row"><button class="btn" data-act="export">Export JSON</button><button class="btn" data-act="copy">Copy JSON</button><label class="btn">Import JSON<input type="file" id="s-import" accept="application/json" hidden></label><button class="btn danger" data-act="reset">Reset all data</button></div></section>`;

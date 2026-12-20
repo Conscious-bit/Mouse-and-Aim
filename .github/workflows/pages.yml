@@ -28,6 +28,8 @@ jobs:
           mkdir _site
           cp -r index.html css js _site/
           touch _site/.nojekyll
+          # Cache-bust assets so browsers never mix a new page with old CSS/JS.
+          sed -i "s/__V__/${GITHUB_SHA::7}/g" _site/index.html
 
       - uses: actions/upload-pages-artifact@v3
         with:

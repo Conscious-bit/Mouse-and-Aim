@@ -254,15 +254,15 @@
       const d = this.def, pb = prevBest == null || rec.score > prevBest;
       let vs = '';
       if (baseAvg) {
-        vs = `<p class="vs">This run = <b>${Math.round((rec.score / baseAvg) * 100)}%</b> of your ${u.esc(MA.deviceName(MA.Store.state.settings.base).toLowerCase())} average (${u.fmtNum(baseAvg)}) at this level.</p>`;
+        vs = `<p class="vs">This run = <b>${Math.round((rec.score / baseAvg) * 100)}%</b> of your ${u.esc(MA.deviceNoun(MA.Store.state.settings.base))} average (${u.fmtNum(baseAvg)}) at this level.</p>`;
       } else if (others.length) {
-        vs = others.map((o) => `<p class="vs">Your ${u.esc(MA.deviceName(o.id).toLowerCase())} average (${u.fmtNum(o.avg)}) is <b>${Math.round((o.avg / rec.score) * 100)}%</b> of this baseline run.</p>`).join('');
+        vs = others.map((o) => `<p class="vs">Your ${u.esc(MA.deviceNoun(o.id))} average (${u.fmtNum(o.avg)}) is <b>${Math.round((o.avg / rec.score) * 100)}%</b> of this baseline run.</p>`).join('');
       } else {
         vs = `<p class="vs muted">${this.device === MA.Store.state.settings.base ? 'Baseline recorded.' : 'No baseline data at this level yet'}, so there's nothing to compare against.</p>`;
       }
       const grid = res.metrics.map((m) =>
         `<div class="metric"><span>${u.esc(m.label)}</span><b>${u.fmtNum(m.value, m.digits)}<small>${u.esc(m.unit || '')}</small></b></div>`).join('');
-      const tips = (d.coach ? d.coach(rec.metrics) : []).map((t) => `<li>${u.esc(t)}</li>`).join('');
+      const tips = (d.coach ? d.coach(rec.metrics, this.device) : []).map((t) => `<li>${u.esc(t)}</li>`).join('');
       const s = this.o.session;
       const nextLabel = s ? (s.i + 1 < s.queue.length ? 'Next drill' : 'Finish day') : (this.level < 5 ? 'Level up' : null);
       const nextAct = s ? 'next' : 'levelup';
@@ -306,7 +306,7 @@
           g.fillStyle = C.text; g.textAlign = 'center'; g.textBaseline = 'middle';
           g.font = '700 96px system-ui, sans-serif'; g.fillText(String(n), a.w / 2, a.h / 2 - 10);
           g.font = '500 16px system-ui, sans-serif'; g.fillStyle = C.muted;
-          g.fillText('Rest your hand. Relax your grip on the ball.', a.w / 2, a.h / 2 + 56);
+          g.fillText({ trackball: 'Rest your hand. Relax your grip on the ball.', trackpad: 'Rest your hand. Keep a light touch on the pad.' }[this.device] || 'Rest your hand. Relax your grip.', a.w / 2, a.h / 2 + 56);
         }
       } else if (this.state === 'run' || this.state === 'paused') {
         if (this.state === 'run') {
