@@ -9,6 +9,12 @@ No build step, no dependencies. Open `index.html` in a browser, or serve the fol
 python3 -m http.server 8000   # then visit http://localhost:8000
 ```
 
+## Hosting on GitHub Pages
+
+`.github/workflows/pages.yml` syntax-checks the scripts on every pull request and deploys the site when `main` changes.
+One-time setup: in the repository go to Settings, Pages, and set Source to **GitHub Actions**.
+The site is then served at `https://<owner>.github.io/Mouse-and-Aim/`.
+
 ## Drills
 
 | Drill | Real-world task | Trains |
