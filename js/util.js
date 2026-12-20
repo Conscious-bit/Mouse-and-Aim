@@ -12,11 +12,13 @@
   /* Input devices that can be trained and compared. */
   MA.DEVICES = [
     { id: 'mouse', name: 'Mouse', short: 'Mouse', color: '#6ea8ff' },
-    { id: 'trackpad', name: 'Trackpad', short: 'Trackpad', color: '#b69cff' },
+    { id: 'trackpad', name: 'Laptop trackpad', short: 'Trackpad', color: '#b69cff' },
     { id: 'trackball', name: 'Keychron trackball', short: 'Trackball', color: '#ffb454' }
   ];
   MA.deviceIds = () => MA.DEVICES.map((d) => d.id);
   MA.deviceName = (id) => (MA.DEVICES.find((d) => d.id === id) || { name: id }).name;
+  /** Name for use mid-sentence ("your laptop trackpad"). */
+  MA.deviceNoun = (id) => ({ mouse: 'mouse', trackpad: 'laptop trackpad', trackball: 'Keychron trackball' }[id] || id);
   MA.deviceColor = (id) => (MA.DEVICES.find((d) => d.id === id) || { color: '#8d99a8' }).color;
   /** The device being learned when the baseline is `base` (trackball unless that is the baseline). */
   MA.targetFor = (base) => (base === 'trackball' ? 'mouse' : 'trackball');

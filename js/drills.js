@@ -576,10 +576,18 @@
 
   /* ===================================================== Registry + coaching */
   const ico = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-  const driftTip = (m) => m.drift > 3
-    ? `Your pointer moved ${m.drift.toFixed(1)} px between pressing and releasing. That's the ball nudging as you click. Keep the rolling digits relaxed and still, and press with the button finger only.` : null;
-  const overTip = (m) => m.over > 0.7
-    ? 'You often slide past the target and come back. Roll in two phases: one confident roll to get close, then tiny fingertip corrections.' : null;
+  /** Pick the wording for the device the run was played on. */
+  const by = (dv, o) => o[dv] || o.mouse;
+  const driftTip = (m, dv) => m.drift > 3
+    ? `Your pointer moved ${m.drift.toFixed(1)} px between pressing and releasing. ` + by(dv, {
+      trackball: 'That\'s the ball nudging as you click. Keep the rolling digits relaxed and still, and press with the button finger only.',
+      trackpad: 'That\'s your finger shifting as you click. Stop the finger first, then use the physical click (or a second finger) instead of tapping while still moving.',
+      mouse: 'Loosen your grip and press with the clicking finger only, without letting the mouse move.' }) : null;
+  const overTip = (m, dv) => m.over > 0.7
+    ? 'You often slide past the target and come back. ' + by(dv, {
+      trackball: 'Roll in two phases: one confident roll to get close, then tiny fingertip corrections.',
+      trackpad: 'Swipe in two phases: one confident swipe to get close, then tiny finger corrections.',
+      mouse: 'Move in two phases: one confident move to get close, then tiny wrist corrections.' }) : null;
   const accTip = (m) => m.acc < 85 ? 'Accuracy dipped. Ease off about 10% speed. Consistent misses cost more time than moving slower.' : null;
   const good = (m, s) => s;
 
@@ -590,34 +598,40 @@
       how: ['Click each target as it appears; misses cost accuracy.', '20 targets per run.'], dur: '≈ 30 s',
       icon: ico('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>'),
       create: (a, l) => new Pointing(a, l, { count: 20, skin: 'ui', sizes: [[56, 90], [42, 70], [30, 52], [20, 38], [12, 26]], minDist: 140, maxDist: 520, cleanPx: 3 }),
-      coach: (m) => [driftTip(m), overTip(m), accTip(m)].filter(Boolean),
+      coach: (m, dv) => [driftTip(m, dv), overTip(m, dv), accTip(m)].filter(Boolean),
     },
     {
       id: 'links', name: 'Tiny Links', skill: 'Precision & click stability', tagline: 'Small links and checkboxes, clicked cleanly',
-      blurb: 'Small text links, tiny checkboxes and close icons. A click only counts as clean if the pointer stays put between press and release — the classic trackball slip.',
+      blurb: 'Small text links, tiny checkboxes and close icons. A click only counts as clean if the pointer stays put between press and release — the classic slip where pressing the button nudges the pointer.',
       how: ['Settle on the target (it glows when you are still), then click.', 'Slipping while clicking lowers your score.', '12 targets.'], dur: '≈ 25 s',
       icon: ico('<path d="M4 8h16M4 12h8"/><path d="M4 17h9" stroke-dasharray="1 3"/><path d="M15 16l5 5M15 16v5h5" />'),
       create: (a, l) => new Pointing(a, l, { count: 12, skin: 'tiny', sizes: [[22, 22], [18, 18], [15, 15], [12, 12], [10, 10]], minDist: 90, maxDist: 340, cleanPx: 2, penalizeSlip: true }),
-      coach: (m) => [m.clean < 80 ? `Only ${Math.round(m.clean)}% of clicks were clean. Brake the ball with a fingertip pad, let it stop, then press — and release without squeezing the ball hand.` : null,
-        m.mt > 1500 ? 'Settling is slow. Make a decisive roll to the target, then only micro-roll the last few pixels instead of hunting back and forth.' : null, overTip(m)].filter(Boolean),
+      coach: (m, dv) => [m.clean < 80 ? `Only ${Math.round(m.clean)}% of clicks were clean. ` + by(dv, {
+          trackball: 'Brake the ball with a fingertip pad, let it stop, then press, and release without squeezing the ball hand.',
+          trackpad: 'Stop the finger completely, then use the physical click. Tap-to-click lifts can shift the pointer.',
+          mouse: 'Stop the mouse, loosen your grip, and press with the clicking finger only.' }) : null,
+        m.mt > 1500 ? 'Settling is slow. Make one decisive move to the target, then only micro-adjust the last few pixels instead of hunting back and forth.' : null, overTip(m, dv)].filter(Boolean),
     },
     {
       id: 'clicks', name: 'Click Types', skill: 'Buttons & chording', tagline: 'Left, double and right click',
-      blurb: 'Teal = click, amber = double-click, violet = right-click. Learn where each trackball button lives without looking down, and keep the ball still while you press.',
+      blurb: 'Teal = click, amber = double-click, violet = right-click. Learn where each button or gesture lives without looking down, and keep the pointer still while you press.',
       how: ['Match the click to the colour and label.', 'Double-click needs two presses within 0.45 s without moving.', '15 targets.'], dur: '≈ 40 s',
       icon: ico('<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 3v7M7 10h10"/>'),
       create: (a, l) => new Pointing(a, l, { count: 15, skin: 'button', kinds: ['left', 'double', 'right'], sizes: [[56, 70], [46, 60], [38, 50], [30, 42], [24, 34]], minDist: 140, maxDist: 480, cleanPx: 4 }),
-      coach: (m) => [m.acc < 85 ? 'Wrong-button clicks add up. Slow down, name the click in your head ("double", "right"), and map each to a fixed finger so it becomes muscle memory.' : null,
-        driftTip(m)].filter(Boolean),
+      coach: (m, dv) => [m.acc < 85 ? 'Wrong-click types add up. Slow down, name the click in your head ("double", "right"), and use one fixed finger or gesture for each so it becomes muscle memory.' : null,
+        driftTip(m, dv)].filter(Boolean),
     },
     {
-      id: 'drag', name: 'File Drag', skill: 'Hold & roll', tagline: 'Drag files into the right folder',
-      blurb: 'Press and hold on a file, roll the ball to the matching folder, release. Holding a button while rolling is the hardest coordination to learn on a trackball.',
+      id: 'drag', name: 'File Drag', skill: 'Hold & move', tagline: 'Drag files into the right folder',
+      blurb: 'Press and hold on a file, move to the matching folder, release. Holding a click while moving the pointer is one of the hardest things to learn on a new device.',
       how: ['Match the file extension to the folder label.', 'Dropping in empty space or the wrong folder costs you.', '10 files.'], dur: '≈ 40 s',
       icon: ico('<path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5m-2-2 2 2 2-2"/>'),
       create: (a, l) => new FileDrag(a, l),
-      coach: (m) => [m.lost > 0 ? `You dropped files mid-air ${m.lost}× — your button finger let go. Press firmly and keep it down; roll using the other digits and the ball only.` : null,
-        m.wrong > 0 ? 'A few wrong-folder drops: read the extension before you grab, not while you roll.' : null].filter(Boolean),
+      coach: (m, dv) => [m.lost > 0 ? `You dropped files mid-air ${m.lost}×. ` + by(dv, {
+          trackball: 'Your button finger let go. Press firmly and keep it down; roll using the other digits and the ball only.',
+          trackpad: 'The dragging finger lifted. Keep it in contact with the pad, or turn on three-finger drag / drag lock in your OS trackpad settings.',
+          mouse: 'Your button finger let go. Press firmly and keep it down while you move.' }) : null,
+        m.wrong > 0 ? 'A few wrong-folder drops: read the extension before you grab, not while you move.' : null].filter(Boolean),
     },
     {
       id: 'select', name: 'Text Select', skill: 'Drag precision', tagline: 'Select an exact phrase in a document',
@@ -625,12 +639,12 @@
       how: ['Phrase edges must match within the level\'s tolerance.', 'Higher levels use smaller text and phrases that wrap onto the next line.', '8 selections.'], dur: '≈ 35 s',
       icon: ico('<path d="M4 6h16M4 11h16M4 16h8"/><path d="M16 14v6m-2-6h4m-4 6h4"/>'),
       create: (a, l) => new TextSelect(a, l),
-      coach: (m) => [m.acc < 70 ? 'Many selections missed an edge. Roll slowly through the last few letters, and check the highlight before releasing.' : null,
+      coach: (m) => [m.acc < 70 ? 'Many selections missed an edge. Move slowly through the last few letters, and check the highlight before releasing.' : null,
         m.err > 1.5 ? `On average you were ${m.err.toFixed(1)} characters off. Park the pointer on the starting letter before pressing instead of pressing on the move.` : null].filter(Boolean),
     },
     {
       id: 'scroll', name: 'Inbox Scroll', skill: 'Scrolling control', tagline: 'Find the right message in a long list',
-      blurb: 'Scroll a long inbox with your trackball\'s scroll method (ring, buttons + ball, or wheel) and click the requested message. Arrow keys and Page Up/Down also work.',
+      blurb: 'Scroll a long inbox with your device\'s scroll method (wheel, two-finger scroll, trackball ring or button + ball) and click the requested message. Arrow keys and Page Up/Down also work.',
       how: ['Open the message number shown at the top.', 'Watch for direction reversals: they mean you overshot.', '8 messages.'], dur: '≈ 45 s',
       icon: ico('<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>'),
       create: (a, l) => new InboxScroll(a, l),
@@ -639,12 +653,12 @@
     },
     {
       id: 'track', name: 'Window Chase', skill: 'Smooth tracking', tagline: 'Follow a moving window, slider or video playhead',
-      blurb: 'Keep the pointer on a drifting window for 20 seconds. Trains continuous, small ball movements — what you need for sliders, scrubbing and moving elements.',
+      blurb: 'Keep the pointer on a drifting window for 20 seconds. Trains continuous, small movements, which is what you need for sliders, scrubbing and moving elements.',
       how: ['Stay inside the circle; time on target is your score.', 'Move constantly instead of stop-and-go.'], dur: '≈ 25 s',
       icon: ico('<rect x="4" y="5" width="12" height="10" rx="2"/><path d="M4 8h12M16 19l5-5m0 0h-4m4 0v4"/>'),
       lockable: true,
       create: (a, l) => new Chase(a, l),
-      coach: (m) => [m.on < 50 ? 'Try anticipating where the window is going instead of chasing where it is. Keep fingers moving in small continuous rolls.' : m.on < 75 ? 'Good start — you lose it on turns. Slow your corrections slightly; over-correcting causes wobble.' : 'Strong tracking. Move up a level.'],
+      coach: (m, dv) => [m.on < 50 ? 'Try anticipating where the window is going instead of chasing where it is. ' + by(dv, { trackball: 'Keep your fingers moving in small continuous rolls.', trackpad: 'Keep one finger gliding in small continuous motions.', mouse: 'Keep making small continuous corrections.' }) : m.on < 75 ? 'Good start — you lose it on turns. Slow your corrections slightly; over-correcting causes wobble.' : 'Strong tracking. Move up a level.'],
     },
     {
       id: 'steer', name: 'Menu Steer', skill: 'Steering', tagline: 'Glide through dropdown menus and sliders',
@@ -652,7 +666,7 @@
       how: ['Move your pointer into the START circle to begin.', 'Leaving the lane stops progress; stay inside for a high score.', '3 lanes.'], dur: '≈ 30 s',
       icon: ico('<path d="M3 16c4-10 6 6 10-4s6 2 8-3"/>'),
       create: (a, l) => new Steer(a, l),
-      coach: (m) => [m.inside < 75 ? 'Slow down on the bends. Smooth, constant fingertip rolling beats short jerky strokes, especially around curves.' : m.speed < 120 ? 'Very accurate but slow — try pushing the pace by 10–15%.' : 'Clean and quick. Tighten the lane next level.'],
+      coach: (m, dv) => [m.inside < 75 ? 'Slow down on the bends. ' + by(dv, { trackball: 'Smooth, constant fingertip rolling beats short jerky strokes, especially around curves.', trackpad: 'A smooth, light finger glide beats short jerky strokes, especially around curves.', mouse: 'Smooth, constant movement beats short jerky strokes, especially around curves.' }) : m.speed < 120 ? 'Very accurate but slow — try pushing the pace by 10–15%.' : 'Clean and quick. Tighten the lane next level.'],
     },
     {
       id: 'flick', name: 'Aim Flick', skill: 'Speed & aim', tagline: 'Jump between windows and monitors',
@@ -661,8 +675,8 @@
       icon: ico('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>'),
       lockable: true,
       create: (a, l) => new Flick(a, l),
-      coach: (m) => [m.acc < 70 ? 'Aim is outrunning control. Aim for 85%+ accuracy before pushing speed.' : null,
-        m.mt > 1100 ? 'Long gaps between hits: let a single sharp roll carry you most of the way, then correct.' : null].filter(Boolean),
+      coach: (m, dv) => [m.acc < 70 ? 'Aim is outrunning control. Aim for 85%+ accuracy before pushing speed.' : null,
+        m.mt > 1100 ? 'Long gaps between hits: let one sharp ' + by(dv, { trackball: 'roll', trackpad: 'swipe', mouse: 'move' }) + ' carry you most of the way, then correct.' : null].filter(Boolean),
     }
   ];
   MA.drillById = (id) => MA.drills.find((d) => d.id === id);

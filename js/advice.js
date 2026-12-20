@@ -142,7 +142,7 @@
   };
 
   MA.tuneHTML = function (def, m, device, settings) {
-    const E = u.esc, name = MA.deviceName(device);
+    const E = u.esc, name = MA.deviceNoun(device);
     const adv = MA.advice(def.id, m, device);
     const items = adv.length
       ? adv.map((a) => `<li><span class="tag">${E(a.area)}</span><div><p>${E(a.text)}</p><p class="muted small">Why: ${E(a.why)}</p></div></li>`).join('')
@@ -160,7 +160,7 @@
       const where = device === 'trackpad' ? 'trackpad' : 'mouse';
       cfg = `<p class="muted small">Browser pages can't change device settings. Adjust these in your operating system's ${where} settings (Windows: Settings → Bluetooth &amp; devices; macOS: System Settings).</p>`;
     }
-    return `<details class="tune" open><summary>Tune your ${E(name.toLowerCase())}</summary>
+    return `<details class="tune" open><summary>Tune your ${E(name)}</summary>
       <ul class="advice">${items}</ul>
       <p class="muted small">Change one setting at a time, then re-run the same drill at the same level to see if it helped.</p>
       <h3>How to handle it</h3><ul class="how">${tips}</ul>
