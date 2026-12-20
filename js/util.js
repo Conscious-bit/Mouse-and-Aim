@@ -3,12 +3,6 @@
   'use strict';
   const MA = (window.MA = window.MA || {});
 
-  MA.colors = {
-    teal: '#3ddbb4', ink: '#04231b', amber: '#ffb454', blue: '#6ea8ff',
-    red: '#ff6b6b', violet: '#b69cff', pink: '#ff8ac6',
-    text: '#e8edf3', muted: '#8d99a8', line: '#2a3544', panel: '#121922'
-  };
-
   /* Input devices that can be trained and compared. */
   MA.DEVICES = [
     { id: 'mouse', name: 'Mouse', short: 'Mouse', color: '#6ea8ff' },
@@ -19,7 +13,9 @@
   MA.deviceName = (id) => (MA.DEVICES.find((d) => d.id === id) || { name: id }).name;
   /** Name for use mid-sentence ("your laptop trackpad"). */
   MA.deviceNoun = (id) => ({ mouse: 'mouse', trackpad: 'laptop trackpad', trackball: 'Keychron trackball' }[id] || id);
-  MA.deviceColor = (id) => (MA.DEVICES.find((d) => d.id === id) || { color: '#8d99a8' }).color;
+  /** Current theme colour for a device (canvas) and its CSS variable (DOM/SVG). */
+  MA.deviceColor = (id) => ({ mouse: MA.colors.blue, trackpad: MA.colors.violet, trackball: MA.colors.amber }[id] || MA.colors.muted);
+  MA.deviceVar = (id) => ({ mouse: 'var(--mouse)', trackpad: 'var(--pad)', trackball: 'var(--ball)' }[id] || 'var(--muted)');
   /** The device being learned when the baseline is `base` (trackball unless that is the baseline). */
   MA.targetFor = (base) => (base === 'trackball' ? 'mouse' : 'trackball');
 
@@ -54,7 +50,7 @@
 
   const defaults = () => ({
     v: 1,
-    settings: { device: 'trackball', base: 'mouse', target: 'trackball', sound: true, sens: 1, lock: { flick: true }, configUrl: 'https://launcher.keychron.com/' },
+    settings: { theme: 'default', device: 'trackball', base: 'mouse', target: 'trackball', sound: true, sens: 1, lock: { flick: true }, configUrl: 'https://launcher.keychron.com/' },
     runs: [],
     plan: { done: [] },
     checklist: {}
@@ -64,6 +60,7 @@
     if (!saved || typeof saved !== 'object') return base;
     base.settings = Object.assign(base.settings, saved.settings || {});
     base.settings.lock = Object.assign({}, defaults().settings.lock, (saved.settings || {}).lock || {});
+    if (base.settings.theme !== 'auto' && !MA.THEMES.some((t) => t.id === base.settings.theme)) base.settings.theme = 'default';
     const ids = MA.deviceIds();
     if (!ids.includes(base.settings.device)) base.settings.device = 'trackball';
     if (!ids.includes(base.settings.base)) base.settings.base = 'mouse';

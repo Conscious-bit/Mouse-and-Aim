@@ -31,7 +31,7 @@
 
   /* ===================================================== Pointing family
      Web Buttons, Tiny Links, Click Types. Throughput (Fitts) based scoring. */
-  const KIND_COL = { left: C.teal, double: C.amber, right: C.violet };
+  const KIND_COL = { get left() { return C.teal; }, get double() { return C.amber; }, get right() { return C.violet; } };
   const KIND_LABEL = { left: 'Click', double: 'Double', right: 'Right' };
   const BTN_LABELS = ['Save', 'Send', 'Next', 'Submit', 'Buy', 'OK', 'Reply', 'Open', 'Apply'];
   const LINK_LABELS = ['pricing', 'docs', 'log in', 'cart', 'reply', 'share', 'menu', 'settings', 'download', 'forgot password?', 'terms', 'unsubscribe'];
@@ -113,19 +113,19 @@
       const T = this.T, a = this.a, col = KIND_COL[T.kind], settled = T.inside && a.speed < 60;
       if (T.skin === 'button') {
         rrect(g, T.x - T.hw, T.y - T.hh, T.hw * 2, T.hh * 2, T.hh * 0.45);
-        g.fillStyle = settled ? col + '66' : T.inside ? col + '33' : '#1b2531'; g.fill();
+        g.fillStyle = settled ? col + '66' : T.inside ? col + '33' : C.surface2; g.fill();
         g.lineWidth = 2; g.strokeStyle = col; g.stroke();
         label(g, T.text, T.x, T.y + 0.5, T.fs, C.text);
       } else if (T.skin === 'link') {
-        if (T.inside) { g.fillStyle = settled ? 'rgba(110,168,255,.35)' : 'rgba(110,168,255,.16)'; g.fillRect(T.x - T.hw, T.y - T.hh, T.hw * 2, T.hh * 2); }
+        if (T.inside) { g.fillStyle = settled ? C.a(C.blue, 0.35) : C.a(C.blue, 0.16); g.fillRect(T.x - T.hw, T.y - T.hh, T.hw * 2, T.hh * 2); }
         label(g, T.text, T.x, T.y, T.fs, C.blue, 'center', 500);
         g.strokeStyle = C.blue; g.lineWidth = 1; g.beginPath();
         g.moveTo(T.x - T.hw + 2, T.y + T.fs * 0.55); g.lineTo(T.x + T.hw - 2, T.y + T.fs * 0.55); g.stroke();
       } else if (T.skin === 'check') {
         rrect(g, T.x - T.hw, T.y - T.hh, T.hw * 2, T.hh * 2, 3);
-        g.fillStyle = settled ? col + '66' : '#1b2531'; g.fill(); g.lineWidth = 2; g.strokeStyle = col; g.stroke();
+        g.fillStyle = settled ? col + '66' : C.surface2; g.fill(); g.lineWidth = 2; g.strokeStyle = col; g.stroke();
       } else {
-        disc(g, T.x, T.y, T.hw, settled ? 'rgba(255,107,107,.45)' : '#1b2531', C.red, 2);
+        disc(g, T.x, T.y, T.hw, settled ? C.a(C.red, 0.45) : C.surface2, C.red, 2);
         g.strokeStyle = C.text; g.lineWidth = 2; g.beginPath(); const k = T.hw * 0.4;
         g.moveTo(T.x - k, T.y - k); g.lineTo(T.x + k, T.y + k); g.moveTo(T.x + k, T.y - k); g.lineTo(T.x - k, T.y + k); g.stroke();
       }
@@ -186,9 +186,9 @@
     draw(g) {
       const T = this.T, a = this.a, on = Math.hypot(a.x - T.x, a.y - T.y) <= this.r;
       const r = this.r;
-      disc(g, T.x, T.y, r, on ? 'rgba(61,219,180,.28)' : 'rgba(61,219,180,.1)', on ? C.teal : '#2f8f78', 2);
+      disc(g, T.x, T.y, r, on ? C.a(C.teal, 0.28) : C.a(C.teal, 0.1), on ? C.teal : C.dim, 2);
       rrect(g, T.x - r * 0.55, T.y - r * 0.45, r * 1.1, r * 0.9, 4);
-      g.strokeStyle = on ? C.teal : '#2f8f78'; g.lineWidth = 2; g.stroke();
+      g.strokeStyle = on ? C.teal : C.dim; g.lineWidth = 2; g.stroke();
       g.beginPath(); g.moveTo(T.x - r * 0.55, T.y - r * 0.2); g.lineTo(T.x + r * 0.55, T.y - r * 0.2); g.stroke();
     }
     result() {
@@ -270,14 +270,14 @@
       const P = this.P, pts = P.pts, hw = this.hw, a = this.a;
       const trace = (to) => { g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (let i = 1; i <= to; i++) g.lineTo(pts[i].x, pts[i].y); };
       g.lineCap = 'round'; g.lineJoin = 'round';
-      trace(pts.length - 1); g.lineWidth = hw * 2 + 4; g.strokeStyle = '#2a3544'; g.stroke();
-      g.lineWidth = hw * 2; g.strokeStyle = '#0e141b'; g.stroke();
-      if (P.p > 0) { trace(P.p); g.lineWidth = hw * 2; g.strokeStyle = 'rgba(61,219,180,.2)'; g.stroke(); }
-      g.setLineDash([2, 8]); trace(pts.length - 1); g.lineWidth = 1; g.strokeStyle = '#3b4859'; g.stroke(); g.setLineDash([]);
+      trace(pts.length - 1); g.lineWidth = hw * 2 + 4; g.strokeStyle = C.line; g.stroke();
+      g.lineWidth = hw * 2; g.strokeStyle = C.bg2; g.stroke();
+      if (P.p > 0) { trace(P.p); g.lineWidth = hw * 2; g.strokeStyle = C.a(C.teal, 0.2); g.stroke(); }
+      g.setLineDash([2, 8]); trace(pts.length - 1); g.lineWidth = 1; g.strokeStyle = C.guide; g.stroke(); g.setLineDash([]);
       const s = pts[0], e = pts[pts.length - 1];
-      disc(g, s.x, s.y, hw + 6, 'rgba(61,219,180,.18)', C.teal, 2);
+      disc(g, s.x, s.y, hw + 6, C.a(C.teal, 0.18), C.teal, 2);
       label(g, 'START', s.x, s.y - hw - 18, 11, C.teal);
-      disc(g, e.x, e.y, hw + 6, 'rgba(255,180,84,.12)', C.amber, 2);
+      disc(g, e.x, e.y, hw + 6, C.a(C.amber, 0.12), C.amber, 2);
       label(g, 'END', e.x, e.y - hw - 18, 11, C.amber);
       if (P.started) disc(g, a.x, a.y, 5, null, this.ok === false ? C.red : C.teal, 2);
     }
@@ -292,10 +292,10 @@
 
   /* ===================================================== File Drag */
   const FOLDERS = [
-    { name: 'Documents', exts: ['.docx', '.pdf', '.txt'], col: C.teal },
-    { name: 'Sheets', exts: ['.xlsx', '.csv'], col: C.amber },
-    { name: 'Images', exts: ['.png', '.jpg', '.gif'], col: C.violet },
-    { name: 'Slides', exts: ['.pptx', '.key'], col: C.pink }
+    { name: 'Documents', exts: ['.docx', '.pdf', '.txt'], get col() { return C.teal; } },
+    { name: 'Sheets', exts: ['.xlsx', '.csv'], get col() { return C.amber; } },
+    { name: 'Images', exts: ['.png', '.jpg', '.gif'], get col() { return C.violet; } },
+    { name: 'Slides', exts: ['.pptx', '.key'], get col() { return C.pink; } }
   ];
 
   class FileDrag {
@@ -310,7 +310,7 @@
       const pos = n === 2 ? [[m, a.h / 2], [a.w - m, a.h / 2]]
         : n === 3 ? [[m, a.h / 2], [a.w - m, a.h / 2], [a.w / 2, m]]
         : [[m, m], [a.w - m, m], [m, a.h - m], [a.w - m, a.h - m]];
-      this.bins = pos.map((p, i) => Object.assign({ x: p[0], y: p[1], s }, FOLDERS[i]));
+      this.bins = pos.map((p, i) => { const f = FOLDERS[i]; return { x: p[0], y: p[1], s, name: f.name, exts: f.exts, get col() { return f.col; } }; });
     }
     spawn() {
       const a = this.a, k = u.randInt(0, this.nb - 1), x = u.rand(a.w * 0.4, a.w * 0.6), y = u.rand(a.h * 0.5, a.h * 0.68);
@@ -352,11 +352,11 @@
       });
       const r = this.r, col = this.bins[t.k].col, w = r * 1.5, h = r * 1.9;
       if (t.held) { g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 14; }
-      g.fillStyle = '#e8edf3'; g.beginPath(); g.moveTo(t.x - w / 2, t.y - h / 2); g.lineTo(t.x + w / 2 - r * 0.4, t.y - h / 2);
+      g.fillStyle = C.text; g.beginPath(); g.moveTo(t.x - w / 2, t.y - h / 2); g.lineTo(t.x + w / 2 - r * 0.4, t.y - h / 2);
       g.lineTo(t.x + w / 2, t.y - h / 2 + r * 0.4); g.lineTo(t.x + w / 2, t.y + h / 2); g.lineTo(t.x - w / 2, t.y + h / 2); g.closePath(); g.fill();
       g.shadowBlur = 0;
       g.fillStyle = col; g.fillRect(t.x - w / 2, t.y + h / 2 - r * 0.7, w, r * 0.7);
-      label(g, t.ext, t.x, t.y + h / 2 - r * 0.35, Math.max(8, r * 0.38), '#0b0f14', 'center', 700);
+      label(g, t.ext, t.x, t.y + h / 2 - r * 0.35, Math.max(8, r * 0.38), C.bg, 'center', 700);
       if (!t.held && a.speed < 50 && Math.hypot(a.x - t.x, a.y - t.y) <= r * 1.2 + 8) { g.strokeStyle = C.teal; g.lineWidth = 2; g.strokeRect(t.x - w / 2 - 4, t.y - h / 2 - 4, w + 8, h + 8); }
     }
     result() {
@@ -443,9 +443,9 @@
       const x0 = this.x0(), P = this.phrase;
       label(g, 'Select the outlined phrase exactly — press at its first letter, release after its last.', this.a.w / 2, 34, 14, C.muted, 'center', 500);
       rrect(g, x0 - 20, this.y0 - 14, this.cols * this.cw + 40, this.rows * this.lh + 20, 10);
-      g.fillStyle = '#0e141b'; g.fill(); g.strokeStyle = '#2a3544'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = C.bg2; g.fill(); g.strokeStyle = C.line; g.lineWidth = 1; g.stroke();
       if (this.sel) {
-        g.fillStyle = 'rgba(110,168,255,.45)';
+        g.fillStyle = C.a(C.blue, 0.45);
         this.spans(Math.min(this.sel.a, this.sel.b), Math.max(this.sel.a, this.sel.b)).forEach((p) =>
           g.fillRect(x0 + p.c0 * this.cw, this.y0 + p.r * this.lh, (p.c1 - p.c0) * this.cw, this.lh));
       }
@@ -512,18 +512,18 @@
       const cr = this.centerRow();
       label(g, visible ? 'It is on screen — click it' : this.target < cr ? '▲ scroll up' : '▼ scroll down', a.w / 2, 56, 13, visible ? C.teal : C.amber, 'center', 600);
       g.save(); g.beginPath(); g.rect(x0, this.top, w, this.viewH()); g.clip();
-      g.fillStyle = '#0e141b'; g.fillRect(x0, this.top, w, this.viewH());
+      g.fillStyle = C.bg2; g.fillRect(x0, this.top, w, this.viewH());
       for (let i = first; i <= last; i++) {
         const y = this.top + (i - 1) * this.rowH - this.off;
-        g.fillStyle = i === hov ? 'rgba(61,219,180,.16)' : i % 2 ? '#111922' : '#0e141b'; g.fillRect(x0, y, w, this.rowH);
+        g.fillStyle = i === hov ? C.a(C.teal, 0.16) : i % 2 ? C.row : C.bg2; g.fillRect(x0, y, w, this.rowH);
         label(g, '#' + String(i).padStart(3, '0'), x0 + 14, y + this.rowH / 2, 14, i === this.target && visible ? C.teal : C.muted, 'left', 700, 'ui-monospace, Menlo, monospace');
         label(g, SENDERS[(i * 7) % SENDERS.length], x0 + 76, y + this.rowH / 2, 14, C.text, 'left', 600);
         label(g, SUBJECTS[(i * 5) % SUBJECTS.length] + ' · ' + (1000 + i * 13), x0 + 200, y + this.rowH / 2, 14, C.muted, 'left', 400);
-        g.fillStyle = '#1a2330'; g.fillRect(x0, y + this.rowH - 1, w, 1);
+        g.fillStyle = C.line; g.fillRect(x0, y + this.rowH - 1, w, 1);
       }
       g.restore();
       const max = this.N * this.rowH - this.viewH(), th = Math.max(30, this.viewH() * this.viewH() / (this.N * this.rowH));
-      g.fillStyle = '#2a3544'; rrect(g, x0 + w + 8, this.top + (this.off / max) * (this.viewH() - th), 5, th, 3); g.fill();
+      g.fillStyle = C.line; rrect(g, x0 + w + 8, this.top + (this.off / max) * (this.viewH() - th), 5, th, 3); g.fill();
     }
     result() {
       const avg = u.mean(this.times), acc = this.count / (this.count + this.misses);
@@ -561,8 +561,8 @@
     hud() { return { mid: `${this.hits} hits`, right: secs(Math.max(0, this.dur - this.el)) }; }
     draw(g) {
       this.ts.forEach((t) => {
-        disc(g, t.x, t.y, this.r, 'rgba(61,219,180,.14)', C.teal, 2);
-        disc(g, t.x, t.y, this.r * 0.55, 'rgba(61,219,180,.25)');
+        disc(g, t.x, t.y, this.r, C.a(C.teal, 0.14), C.teal, 2);
+        disc(g, t.x, t.y, this.r * 0.55, C.a(C.teal, 0.25));
         disc(g, t.x, t.y, Math.max(2, this.r * 0.14), C.teal);
       });
     }
